@@ -13,7 +13,7 @@ const $=/\s*(?:(\d+(?:\.\d+)?)|("(?:[^"]|"")*")|(\$?[A-Z]\$?\d+(?::\$?[A-Z]\$?\d
 let RF=[]
 const P=src=>{const t=[];let m;$.lastIndex=0;while(m=$.exec(src))t.push(m);return t}
 const C=s=>[s.charCodeAt()-64,+s.slice(1)]
-let m,u
+let m=[],u
 const Rg=(A,B)=>{const o=[];for(let r=A[1];r<=B[1];r++)for(let c=A[0];c<=B[0];c++)o.push(u(c,r));o.w=B[0]-A[0]+1;o.h=B[1]-A[1]+1;return o}
 const k=(v,l,t,w=1)=>{let f=-1;for(let j=0;j<l.length;j+=w){const x=l[j];if(x===null||v===null||Z(x)||Z(v)||R(x)!==R(v))continue;const o=D(x,v);if(t===0){if(o===0)return j}else if(o*t<=0)f=j;else break}return f}
 const E=(ts,ev)=>{
@@ -49,18 +49,16 @@ CONCAT:a=>{let s='';for(const x of Q(a)){if(Array.isArray(x)){for(const v of x){
 LEFT:a=>Lr(a,1),RIGHT:a=>Lr(a,0),
 LEN:a=>{const t=Y(a[0](),2);return Z(t)?t:t.length},
 DATE:a=>Dt(a,0),YEAR:a=>Dt(a,1),MONTH:a=>Dt(a,2),DAY:a=>Dt(a,3)}
-function _(text){m=new Map();RF=[];const o=[]
+function _(text){m=[];RF=[];const Fm=[]
 for(const line of text.trim().split('\n')){
 const[ref,s]=line.split('\t'),c=ref.charCodeAt()-64,r=+ref.slice(1),F=s[0]==='='
-F&&o.push(ref)
 let v,ts=null,rf=[]
 if(F){ts=P(s.slice(1));E(ts,0);rf=RF;RF=[]}
 if(!F)v=s[0]==="'"?s.slice(1):s==='TRUE'?true:s==='FALSE'?false:/^-?\d+(\.\d+)?$/.test(s)?+s:s
-m.set(r*32+c,{c,r,f:F,t:ts,rf,v})}
-const Fm=[...m.values()].filter(x=>x.f)
-for(const x of Fm){x.d=[];for(const y of x.rf)for(const g of Fm)if(g.c>=y[0]&&g.c<=y[2]&&g.r>=y[1]&&g.r<=y[3])x.d.push(g)}
-for(const x of Fm){const s=new Set([x]),q=[...x.d];let c=0;while(q.length){const w=q.pop();if(w===x){c=1;break}if(!s.has(w)){s.add(w);q.push(...w.d)}}x.y=c}
-u=(c,r)=>{const x=m.get(r*32+c);if(!x)return null;if(!x.f)return x.v;if(x.y)return N;return x.v??(x.v=E(x.t,1))}
+const x={c,r,f:F,t:ts,rf,v};m[r*32+c]=x;if(F)Fm.push(x)}
+const cyc=x=>{const s=new Set([x]),q=[x];while(q.length){const z=q.pop();for(const[a,b,c,d]of z.rf)for(const v of Fm)if(v.c>=a&&v.c<=c&&v.r>=b&&v.r<=d){if(v===x)return 1;if(!s.has(v)){s.add(v);q.push(v)}}}return 0}
+for(const x of Fm)x.y=cyc(x)
+u=(c,r)=>{const x=m[r*32+c];if(!x)return null;if(!x.f)return x.v;if(x.y)return N;return x.v??(x.v=E(x.t,1))}
 const y=v=>{const t=q(v);return Z(v)?v.e:t==='boolean'?(v?'TRUE':'FALSE'):t==='string'?JSON.stringify(v):v??0}
-return o.map(r=>{const a=C(r);return r+'\t'+y(u(a[0],a[1]))}).join('\n')+'\n'}
+return Fm.map(x=>String.fromCharCode(64+x.c)+x.r+'\t'+y(u(x.c,x.r))).join('\n')+'\n'}
 for(const id of s.readdirSync(I).sort()){const d=O+'/'+id;s.mkdirSync(d,{recursive:true});s.writeFileSync(d+'/values.txt',_(s.readFileSync(I+'/'+id+'/workbook.txt','utf8')))}
