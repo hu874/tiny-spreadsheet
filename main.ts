@@ -56,8 +56,9 @@ let v,ts=null,rf=[]
 if(F){ts=P(s.slice(1));E(ts,0);rf=RF;RF=[]}
 if(!F)v=s[0]==="'"?s.slice(1):s==='TRUE'?true:s==='FALSE'?false:/^-?\d+(\.\d+)?$/.test(s)?+s:s
 const x={c,r,f:F,t:ts,rf,v};m[r*32+c]=x;if(F)Fm.push(x)}
-const cyc=x=>{const s=new Set([x]),q=[x];while(q.length){const z=q.pop();for(const[a,b,c,d]of z.rf)for(const v of Fm)if(v.c>=a&&v.c<=c&&v.r>=b&&v.r<=d){if(v===x)return 1;if(!s.has(v)){s.add(v);q.push(v)}}}return 0}
-for(const x of Fm)x.y=cyc(x)
+let n=0,S=[]
+const visit=x=>{x.i=x.l=n++;S.push(x);x.on=1;let self=0;for(const[a,b,c,d]of x.rf)for(const v of Fm)if(v.c>=a&&v.c<=c&&v.r>=b&&v.r<=d){if(v===x)self=1;if(v.i===undefined){visit(v);x.l=x.l<v.l?x.l:v.l}else if(v.on)x.l=x.l<v.i?x.l:v.i}if(x.l===x.i){const p=[];let v;do{v=S.pop();v.on=0;p.push(v)}while(v!==x);if(p.length>1||self)for(const v of p)v.y=1}}
+for(const x of Fm)if(x.i===undefined)visit(x)
 u=(c,r)=>{const x=m[r*32+c];if(!x)return null;if(!x.f)return x.v;if(x.y)return N;return x.v??(x.v=E(x.t,1))}
 const y=v=>{const t=q(v);return Z(v)?v.e:t==='boolean'?(v?'TRUE':'FALSE'):t==='string'?JSON.stringify(v):v??0}
 return Fm.map(x=>String.fromCharCode(64+x.c)+x.r+'\t'+y(u(x.c,x.r))).join('\n')+'\n'}
