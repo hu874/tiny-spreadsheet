@@ -9,6 +9,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: bot
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -28,6 +29,10 @@ jobs:
           find /tmp/kit -path '*/generator/subject/sheet.mjs' -exec sed -n '1,260p' {} \;
           echo '--- CLI ---'
           find /tmp/kit -path '*/cli/makefun.mjs' -print
+      - uses: actions/upload-artifact@v4
+        with:
+          name: makefun-kit
+          path: /tmp/kit/
       - name: Run official local grade if available
         shell: bash
         run: |
