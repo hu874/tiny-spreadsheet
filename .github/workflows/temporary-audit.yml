@@ -33,6 +33,10 @@ jobs:
         with:
           name: makefun-kit
           path: /tmp/kit/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bot-source
+          path: bot/
       - name: Run official local grade if available
         shell: bash
         run: |
